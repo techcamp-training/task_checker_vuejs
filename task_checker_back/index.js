@@ -13,7 +13,7 @@ const upload = multer({ dest: "uploads/" });
 
 const app = express();
 app.use(cors({
-  origin: "http://localhost:5173",
+  origin: process.env.FRONT_URL,
   methods: ["GET", "POST", "PUT", "DELETE"],
 }));
 // ブラウザからuploads/の画像を見られるようにする
@@ -26,7 +26,7 @@ app.get("/tasks", async (req, res) => {
     const allTasks = await prisma.task.findMany();
     const updatedTasks = allTasks.map((task) => {
       if (task.image_url) {
-        task.image_url = `http://localhost:3000/${task.image_url}`;
+        task.image_url = `${process.env.SERVER_URL}/${task.image_url}`;
       } else {
         task.image_url = null;
       }
@@ -69,7 +69,7 @@ app.post("/tasks", upload.single("image_url"), async (req, res) => {
     });
 
     if (savedData.image_url) {
-      savedData.image_url = `http://localhost:3000/${savedData.image_url}`;
+      savedData.image_url = `${process.env.SERVER_URL}/${savedData.image_url}`;
     } else {
       savedData.image_url = null;
     }
@@ -101,7 +101,7 @@ app.get("/search", async (req, res) => {
 
     const updatedTasks = tasks.map((task) => {
       if (task.image_url) {
-        task.image_url = `http://localhost:3000/${task.image_url}`;
+        task.image_url = `${process.env.SERVER_URL}/${task.image_url}`;
       } else {
         task.image_url = null;
       }
@@ -116,6 +116,6 @@ app.get("/search", async (req, res) => {
   }
 });
 
-app.listen(3000, () => {
-  console.log("listening on localhost 3000");
+app.listen(process.env.PORT, () => {
+  console.log(`listening on port ${process.env.PORT}`);
 });
